@@ -1,0 +1,317 @@
+
+# Завдання 1
+
+class Person:
+    def __init__(self, name):
+        self.name = name
+
+    def info(self):
+        return "Ім'я: " + self.name
+
+
+class Student(Person):
+    def __init__(self, name, group):
+        super().__init__(name)
+        self.group = group
+        self.grades = []
+
+    def info(self):
+        return "Учень: " + self.name + ", група: " + self.group
+
+    def add_grade(self, grade):
+        if grade >= 1 and grade <= 12:
+            self.grades.append(grade)
+        else:
+            print("Оцінка повинна бути від 1 до 12.")
+
+    def average(self):
+        if len(self.grades) == 0:
+            return 0
+
+        return sum(self.grades) / len(self.grades)
+
+
+student1 = Student("Anna Ivanenko", "IT-10")
+student2 = Student("Ivan Petrenko", "IT-10")
+
+print(student1.info())
+print(student2.info())
+
+
+# Завдання 2
+
+class Teacher(Person):
+    def __init__(self, name, subject):
+        super().__init__(name)
+        self.subject = subject
+
+    def info(self):
+        return "Викладач: " + self.name + ", предмет: " + self.subject
+
+
+person = Person("Ivan Komarov")
+student3 = Student("Olha Shevchenko", "IT-10")
+student4 = Student("Maria Bondar", "IT-10")
+teacher = Teacher("Olena Kovalenko", "Python")
+
+people = [person, student1, student3, teacher]
+
+print()
+print("Список людей:")
+
+for person in people:
+    print(person.info())
+
+
+# Завдання 3
+
+class Course:
+    def __init__(self, title, teacher):
+        self.title = title
+        self.teacher = teacher
+        self.students = []
+
+    def add_student(self, student):
+        for current_student in self.students:
+            if current_student.name.lower() == student.name.lower():
+                print("Такий студент уже є.")
+                return
+
+        self.students.append(student)
+        print("Студента додано.")
+
+    def remove_student(self, name):
+        for student in self.students:
+            if student.name.lower() == name.lower():
+                self.students.remove(student)
+                print("Студента видалено.")
+                return
+
+        print("Студента не знайдено.")
+
+    def show_students(self):
+        print("Курс:", self.title)
+        print("Викладач:", self.teacher.name)
+        print("Студенти:")
+
+        for number, student in enumerate(self.students, start=1):
+            print(number, student.info())
+
+
+course = Course("Python", teacher)
+
+course.add_student(student1)
+course.add_student(student2)
+course.add_student(student3)
+course.add_student(student4)
+course.add_student(student1)
+
+print()
+course.show_students()
+
+print()
+course.remove_student("Ivan Petrenko")
+
+print()
+course.show_students()
+
+
+# Завдання 4
+
+class Course:
+    def __init__(self, title, teacher):
+        self.title = title
+        self.teacher = teacher
+        self.students = []
+
+    def add_student(self, student):
+        for current_student in self.students:
+            if current_student.name.lower() == student.name.lower():
+                print("Такий студент уже є.")
+                return
+
+        self.students.append(student)
+
+    def remove_student(self, name):
+        for student in self.students:
+            if student.name.lower() == name.lower():
+                self.students.remove(student)
+                return True
+
+        return False
+
+    def show_students(self):
+        print("Курс:", self.title)
+        print("Викладач:", self.teacher.name)
+        print("Студенти:")
+
+        if len(self.students) == 0:
+            print("Список студентів порожній.")
+
+        for student in self.students:
+            print(student.info())
+
+    def find_student(self, name):
+        for student in self.students:
+            if student.name.lower() == name.lower():
+                return student
+
+        return None
+
+    def add_grade_to_student(self, name, grade):
+        student = self.find_student(name)
+
+        if student is None:
+            print("Студента не знайдено.")
+        else:
+            student.add_grade(grade)
+
+    def show_rating(self):
+        if len(self.students) == 0:
+            print("Студентів немає.")
+            return
+
+        rating = sorted(
+            self.students,
+            key=lambda student: student.average(),
+            reverse=True
+        )
+
+        print("Рейтинг:")
+
+        for number, student in enumerate(rating, start=1):
+            print(number, student.name, "-", round(student.average(), 2))
+
+    def save_data(self):
+        with open("course_data.txt", "w", encoding="utf-8") as file:
+            for student in self.students:
+                grades = []
+
+                for grade in student.grades:
+                    grades.append(str(grade))
+
+                grades_text = ",".join(grades)
+
+                print(
+                    student.name + ";" + student.group + ";" + grades_text,
+                    file=file
+                )
+
+        print("Дані збережено.")
+
+    def load_data(self):
+        try:
+            with open("course_data.txt", "r", encoding="utf-8") as file:
+                for number, line in enumerate(file, start=1):
+                    parts = line.strip().split(";")
+
+                    if len(parts) != 3:
+                        print("Рядок", number, "пропущено: неправильний формат.")
+                        continue
+
+                    name = parts[0]
+                    group = parts[1]
+                    grades_text = parts[2]
+
+                    if name == "" or group == "":
+                        print("Рядок", number, "пропущено: немає імені або групи.")
+                        continue
+
+                    student = Student(name, group)
+
+                    if grades_text != "":
+                        grades = grades_text.split(",")
+
+                        for grade_text in grades:
+                            try:
+                                grade = int(grade_text)
+                            except ValueError:
+                                print("Рядок", number, "пропущено: неправильна оцінка.")
+                                student = None
+                                break
+
+                            if grade < 1 or grade > 12:
+                                print("Рядок", number, "пропущено: оцінка поза діапазоном.")
+                                student = None
+                                break
+
+                            student.add_grade(grade)
+
+                    if student is not None:
+                        self.add_student(student)
+
+        except FileNotFoundError:
+            print("Файл ще не створено. Починаємо з порожнього списку.")
+
+
+course = Course("Python", teacher)
+course.load_data()
+
+while True:
+    print()
+    print("1 - Показати курс")
+    print("2 - Додати студента")
+    print("3 - Видалити студента")
+    print("4 - Знайти студента")
+    print("5 - Виставити оцінку")
+    print("6 - Показати рейтинг")
+    print("7 - Зберегти дані")
+    print("0 - Вихід")
+
+    choice = input("Ваш вибір: ")
+
+    if choice == "1":
+        course.show_students()
+
+    elif choice == "2":
+        name = input("ПІБ студента: ")
+        group = input("Група: ")
+
+        student = Student(name, group)
+        course.add_student(student)
+
+    elif choice == "3":
+        name = input("ПІБ студента для видалення: ")
+
+        if course.remove_student(name):
+            print("Студента видалено.")
+        else:
+            print("Студента не знайдено.")
+
+    elif choice == "4":
+        name = input("ПІБ студента для пошуку: ")
+        student = course.find_student(name)
+
+        if student is not None:
+            print(student.info())
+            print("Оцінки:", student.grades)
+            print("Середній бал:", round(student.average(), 2))
+        else:
+            print("Студента не знайдено.")
+
+    elif choice == "5":
+        name = input("ПІБ студента: ")
+
+        try:
+            grade = int(input("Оцінка: "))
+
+            if grade < 1 or grade > 12:
+                print("Оцінка повинна бути від 1 до 12.")
+            else:
+                course.add_grade_to_student(name, grade)
+
+        except ValueError:
+            print("Помилка: потрібно ввести ціле число.")
+
+    elif choice == "6":
+        course.show_rating()
+
+    elif choice == "7":
+        course.save_data()
+
+    elif choice == "0":
+        print("Завершення програми.")
+        break
+
+    else:
+        print("Невідомий пункт меню.")
